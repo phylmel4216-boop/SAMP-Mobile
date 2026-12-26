@@ -22,11 +22,17 @@ jobs:
            "oauth_client":[],"api_key":[{"current_key":"AIza00000000000000000000000000000000000"}]}],
            "configuration_version":"1"}
           JSON
-      - name: Replace dead download site
+      - name: Fix old links and libraries
         run: |
           grep -rlF --include='*.gradle' --include='*.kts' 'mint.splunk.com' . \
             | xargs -r sed -i -E 's#https?://mint\.splunk\.com/gradle/?#https://jitpack.io#g'
-      - run: sed -i 's/PRDownloader:1.0.1/PRDownloader:1.0.2/' app/build.gradle
+          sed -i 's/PRDownloader:1\.0\.1/PRDownloader:1.0.2/' app/build.gradle
+      - name: Fix file name capitals
+        run: |
+          cd app/src/main/cpp
+          find . -name gui.h -exec sed -i 's#playerTabList\.h#playertablist.h#' {} +
+          find . -name rgba.cpp -exec sed -i '/#include/s#RGBA\.h#rgba.h#' {} +
+          find . -name Network.h -path '*voice_new*' -exec sed -i '/#include/s#vendor/RakNet/#vendor/raknet/#g' {} +
       - name: Build APK
         run: |
           sed -i 's/\r$//' gradlew
