@@ -26,6 +26,7 @@ jobs:
         run: |
           grep -rlF --include='*.gradle' --include='*.kts' 'mint.splunk.com' . \
             | xargs -r sed -i -E 's#https?://mint\.splunk\.com/gradle/?#https://jitpack.io#g'
+      - run: sed -i 's/PRDownloader:1.0.1/PRDownloader:1.0.2/' app/build.gradle
       - name: Build APK
         run: |
           sed -i 's/\r$//' gradlew
