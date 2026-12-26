@@ -36,6 +36,8 @@ jobs:
       - name: Build APK
         run: |
           sed -i 's/\r$//' gradlew
+          echo >> app/build.gradle
+          echo 'android.buildTypes.debug.signingConfig = android.signingConfigs.debug' >> app/build.gradle
           bash gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v6
         with:
