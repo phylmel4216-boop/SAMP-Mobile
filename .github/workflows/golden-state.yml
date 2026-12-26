@@ -33,11 +33,21 @@ jobs:
           find . -name gui.h -exec sed -i 's#playerTabList\.h#playertablist.h#' {} +
           find . -name rgba.cpp -exec sed -i '/#include/s#RGBA\.h#rgba.h#' {} +
           find . -name Network.h -path '*voice_new*' -exec sed -i '/#include/s#vendor/RakNet/#vendor/raknet/#g' {} +
+      - name: Make a test signing key
+        run: |
+          keytool -genkeypair -keystore test.jks -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname CN=GoldenState
+          cat >> app/build.gradle <<'GRADLE'
+
+          android.signingConfigs.debug.storeFile = rootProject.file('test.jks')
+          android.signingConfigs.debug.storePassword = 'android'
+          android.signingConfigs.debug.keyAlias = 'androiddebugkey'
+          android.signingConfigs.debug.keyPassword = 'android'
+          android.buildTypes.debug.signingConfig = android.signingConfigs.debug
+          GRADLE
       - name: Build APK
         run: |
           sed -i 's/\r$//' gradlew
-          echo >> app/build.gradle
-          echo 'android.buildTypes.debug.signingConfig = android.signingConfigs.debug' >> app/build.gradle
           bash gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v6
         with:
