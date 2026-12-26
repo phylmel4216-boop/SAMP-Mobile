@@ -22,10 +22,14 @@ jobs:
            "oauth_client":[],"api_key":[{"current_key":"AIza00000000000000000000000000000000000"}]}],
            "configuration_version":"1"}
           JSON
+      - name: Replace dead download site
+        run: |
+          grep -rlF --include='*.gradle' --include='*.kts' 'mint.splunk.com' . \
+            | xargs -r sed -i -E 's#https?://mint\.splunk\.com/gradle/?#https://jitpack.io#g'
       - name: Build APK
         run: |
           sed -i 's/\r$//' gradlew
-          bash gradlew assembleDebug --no-daemon --stacktrace
+          bash gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v6
         with:
           name: golden-state-apk
